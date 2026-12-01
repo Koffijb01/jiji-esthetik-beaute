@@ -1,0 +1,550 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIJI ESTHÉTIK BEAUTÉ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --pink:#f01891;
+  --fuchsia:#c90078;
+  --violet:#79004d;
+  --gold:#d6ad42;
+  --ink:#35152c;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  color:var(--ink);
+  background:linear-gradient(140deg,#fffafd,#ffe1f1);
+}
+header {
+  text-align:center;
+  padding:27px 12px;
+  color:white;
+  background:linear-gradient(120deg,#65003f,#c90078,#ff63b3);
+}
+.brand {
+  font:bold clamp(25px,7vw,39px) Georgia,serif;
+  text-shadow:0 2px 10px #40002c;
+}
+.tagline {
+  color:#ffe9a8;
+  letter-spacing:3px;
+  font-size:11px;
+  margin-top:8px;
+}
+nav {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:20px;
+}
+button {
+  cursor:pointer;
+  border:0;
+  border-radius:22px;
+  padding:12px 16px;
+  font-weight:bold;
+}
+nav button {
+  color:white;
+  background:#ffffff25;
+  border:1px solid #ffffff80;
+}
+nav button.active {
+  background:var(--gold);
+  color:#35152c;
+}
+main {
+  max-width:900px;
+  margin:22px auto;
+  padding:0 13px 35px;
+}
+.panel {
+  background:white;
+  border:1px solid #f5d3e5;
+  border-radius:18px;
+  padding:19px;
+  margin-bottom:16px;
+  box-shadow:0 7px 24px #79004d12;
+}
+h2 {
+  color:var(--violet);
+  font: bold 25px Georgia,serif;
+  margin-top:0;
+}
+.intro { color:#81516d; line-height:1.5; }
+label {
+  display:block;
+  margin:13px 0 6px;
+  font-size:13px;
+  font-weight:bold;
+  color:#70214f;
+}
+input,select,textarea {
+  width:100%;
+  padding:13px;
+  border:1px solid #f1c6dd;
+  border-radius:11px;
+  background:#fffafd;
+  font:inherit;
+}
+textarea { min-height:75px; }
+.grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.primary {
+  color:white;
+  background:linear-gradient(100deg,#a90068,#f01891);
+}
+.gold {
+  color:#351f00;
+  background:linear-gradient(100deg,#c39522,#f6df94);
+}
+.neutral {
+  color:#79004d;
+  background:#fbe4f1;
+}
+.hidden { display:none!important; }
+.status {
+  display:none;
+  padding:12px;
+  margin-top:12px;
+  border-radius:10px;
+  line-height:1.4;
+}
+.status.ok {
+  display:block;
+  background:#e8f8ee;
+  color:#176b39;
+}
+.status.err {
+  display:block;
+  background:#fff0f2;
+  color:#9b1640;
+}
+.services {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:11px;
+}
+.service,.appointment {
+  background:#fffafd;
+  border:1px solid #f1c6dd;
+  border-radius:13px;
+  padding:13px;
+  margin:10px 0;
+}
+.service strong { color:#79004d; }
+.price { color:#936500; font-weight:bold; margin-top:7px; }
+.pill {
+  background:#f9dfed;
+  color:#79004d;
+  border-radius:20px;
+  padding:5px 10px;
+  font-size:12px;
+}
+.actions { display:flex; flex-wrap:wrap; gap:7px; margin-top:10px; }
+.actions button { font-size:12px; padding:9px 12px; }
+footer {
+  text-align:center;
+  padding:20px;
+  color:#86516f;
+  font-size:12px;
+}
+@media(max-width:560px) {
+  .grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+
+<body>
+<header>
+  <div class="brand">JIJI ESTHÉTIK BEAUTÉ</div>
+  <div class="tagline">BEAUTÉ · ÉLÉGANCE · BIEN-ÊTRE</div>
+  <nav>
+    <button id="tabBooking" class="active">Réserver</button>
+    <button id="tabServices">Prestations</button>
+    <button id="tabAdmin">Espace patronne</button>
+  </nav>
+</header>
+
+<main>
+
+<section id="bookingSection">
+  <div class="panel">
+    <h2>Réservez votre moment beauté</h2>
+    <p class="intro">
+      Choisissez votre prestation et envoyez votre demande.
+      Le salon vous contactera pour confirmer votre rendez-vous.
+    </p>
+
+    <form id="bookingForm">
+      <label>Prestation souhaitée</label>
+      <select id="prestation" required>
+        <option value="">Chargement...</option>
+      </select>
+
+      <div class="grid">
+        <div>
+          <label>Votre nom</label>
+          <input id="nom" required placeholder="Nom et prénom">
+        </div>
+        <div>
+          <label>Téléphone / WhatsApp</label>
+          <input id="telephone" required type="tel" placeholder="07 00 00 00 00">
+        </div>
+      </div>
+
+      <div class="grid">
+        <div>
+          <label>Date souhaitée</label>
+          <input id="date" type="date" required>
+        </div>
+        <div>
+          <label>Heure souhaitée</label>
+          <input id="heure" type="time" required>
+        </div>
+      </div>
+
+      <label>Précision (facultatif)</label>
+      <textarea id="commentaire" placeholder="Une précision pour le salon..."></textarea>
+
+      <p class="intro">
+        Aucun paiement n'est demandé sur ce site.
+        Votre rendez-vous sera confirmé par le salon.
+      </p>
+
+      <button class="primary" id="sendBooking" type="submit">
+        Envoyer ma demande
+      </button>
+      <div id="bookingMessage" class="status"></div>
+    </form>
+  </div>
+</section>
+
+<section id="servicesSection" class="hidden">
+  <div class="panel">
+    <h2>Nos prestations</h2>
+    <p class="intro">Découvrez nos prestations et nos tarifs.</p>
+    <div id="serviceCards" class="services">Chargement...</div>
+  </div>
+</section>
+
+<section id="adminSection" class="hidden">
+  <div class="panel" id="loginPanel">
+    <h2>Espace privé de la patronne</h2>
+    <p class="intro">Connectez-vous avec votre adresse e-mail et votre mot de passe.</p>
+
+    <form id="loginForm">
+      <label>Adresse e-mail</label>
+      <input id="email" type="email" required>
+
+      <label>Mot de passe</label>
+      <input id="password" type="password" required>
+
+      <button class="primary" type="submit">Se connecter</button>
+      <div id="loginMessage" class="status"></div>
+    </form>
+  </div>
+
+  <div class="panel hidden" id="dashboardPanel">
+    <h2>Tableau de bord</h2>
+    <p class="intro">Demandes de rendez-vous reçues.</p>
+
+    <button class="neutral" id="logout">Déconnexion</button>
+    <button class="primary" id="refresh">Actualiser</button>
+
+    <div id="appointmentList">Chargement...</div>
+    <div id="dashboardMessage" class="status"></div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  JIJI ESTHÉTIK BEAUTÉ · Riviera M'Pouto, Abidjan
+</footer>
+
+<script>
+const SUPABASE_URL =
+'https://hwthsmwyrznhsutoites.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_DuisgP05xzXeu74EGx9E_w_uPyGi26I';
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let prestations = [];
+
+function message(element, text, type) {
+  element.textContent = text;
+  element.className = 'status ' + type;
+}
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[c]);
+}
+
+function getValue(row, names, fallback='') {
+  for (const name of names) {
+    if (row && row[name] !== undefined &&
+        row[name] !== null && row[name] !== '') {
+      return row[name];
+    }
+  }
+  return fallback;
+}
+
+function serviceName(row) {
+  return getValue(row,['nom','titre','libelle','name'],'Prestation');
+}
+
+function servicePrice(row) {
+  const p = getValue(row,['prix','tarif','montant','price'],null);
+  return p === null ? '' : Number(p).toLocaleString('fr-FR')+' FCFA';
+}
+
+function showSection(name) {
+  ['booking','services','admin'].forEach(section => {
+    $(section+'Section').classList.toggle(
+      'hidden', section !== name
+    );
+  });
+
+  $('tabBooking').classList.toggle('active',name==='booking');
+  $('tabServices').classList.toggle('active',name==='services');
+  $('tabAdmin').classList.toggle('active',name==='admin');
+}
+
+$('tabBooking').onclick = () => showSection('booking');
+$('tabServices').onclick = () => showSection('services');
+$('tabAdmin').onclick = () => showSection('admin');
+
+function setMinimumDate() {
+  const now = new Date();
+  $('date').min = new Date(
+    now.getTime()-now.getTimezoneOffset()*60000
+  ).toISOString().slice(0,10);
+}
+setMinimumDate();
+
+async function loadServices() {
+  const {data,error} = await db
+    .from('prestations')
+    .select('*');
+
+  if (error) {
+    $('prestation').innerHTML =
+      '<option value="">Prestations indisponibles</option>';
+    $('serviceCards').textContent =
+      'Impossible de charger les prestations : '+error.message;
+    return;
+  }
+
+  prestations = data || [];
+
+  $('prestation').innerHTML =
+    '<option value="">Choisir une prestation</option>' +
+    prestations.map(p =>
+      '<option value="'+safe(p.id)+'">'+
+      safe(serviceName(p))+
+      (servicePrice(p)?' — '+safe(servicePrice(p)):'')+
+      '</option>'
+    ).join('');
+
+  $('serviceCards').innerHTML = prestations.length
+    ? prestations.map(p =>
+        '<div class="service"><strong>'+
+        safe(serviceName(p))+'</strong><br>'+
+        safe(getValue(p,['description','details'],''))+
+        '<div class="price">'+safe(servicePrice(p))+
+        '</div></div>'
+      ).join('')
+    : 'Aucune prestation disponible pour le moment.';
+}
+
+$('bookingForm').onsubmit = async event => {
+  event.preventDefault();
+
+  const button = $('sendBooking');
+  button.disabled = true;
+  button.textContent = 'Envoi en cours...';
+
+  const {error} = await db.rpc('demander_rendez_vous',{
+    p_nom:$('nom').value.trim(),
+    p_telephone:$('telephone').value.trim(),
+    p_prestation_id:$('prestation').value,
+    p_date:$('date').value,
+    p_heure:$('heure').value,
+    p_commentaire:$('commentaire').value.trim() || null
+  });
+
+  button.disabled = false;
+  button.textContent = 'Envoyer ma demande';
+
+  if (error) {
+    message(
+      $('bookingMessage'),
+      'Demande non envoyée : '+error.message,
+      'err'
+    );
+    return;
+  }
+
+  message(
+    $('bookingMessage'),
+    'Votre demande a été envoyée ! Le salon vous contactera pour confirmer le rendez-vous.',
+    'ok'
+  );
+
+  $('bookingForm').reset();
+  setMinimumDate();
+};
+
+$('loginForm').onsubmit = async event => {
+  event.preventDefault();
+
+  const {error} = await db.auth.signInWithPassword({
+    email:$('email').value.trim(),
+    password:$('password').value
+  });
+
+  if (error) {
+    message($('loginMessage'),'Connexion impossible : '+error.message,'err');
+    return;
+  }
+
+  await updateAdmin();
+};
+
+async function updateAdmin() {
+  const {data} = await db.auth.getSession();
+  const connected = !!data.session;
+
+  $('loginPanel').classList.toggle('hidden',connected);
+  $('dashboardPanel').classList.toggle('hidden',!connected);
+
+  if (connected) await loadAppointments();
+}
+
+async function loadAppointments() {
+  $('appointmentList').textContent = 'Chargement...';
+
+  const {data:rdv,error} = await db
+    .from('rendez_vous')
+    .select('*')
+    .order('date_rendez_vous')
+    .order('heure_rendez_vous');
+
+  if (error) {
+    $('appointmentList').textContent =
+      'Erreur de lecture : '+error.message;
+    return;
+  }
+
+  if (!rdv || rdv.length===0) {
+    $('appointmentList').textContent =
+      'Aucune demande de rendez-vous pour le moment.';
+    return;
+  }
+
+  const [clientsResult,servicesResult] = await Promise.all([
+    db.from('clientes').select('*'),
+    db.from('prestations').select('*')
+  ]);
+
+  if (clientsResult.error || servicesResult.error) {
+    $('appointmentList').textContent =
+      'Impossible de charger les informations clientes ou prestations. Vérifiez les autorisations de lecture.';
+    return;
+  }
+
+  const clients = new Map(
+    (clientsResult.data||[]).map(c=>[c.id,c])
+  );
+  const services = new Map(
+    (servicesResult.data||[]).map(p=>[p.id,p])
+  );
+
+  $('appointmentList').innerHTML = rdv.map(r => {
+    const c = clients.get(r.cliente_id)||{};
+    const p = services.get(r.prestation_id)||{};
+
+    return `
+      <div class="appointment">
+        <strong>${safe(getValue(c,['nom'],'Cliente'))}</strong>
+        <span class="pill">${safe(getValue(r,['statut'],'En attente'))}</span>
+        <p>
+          ${safe(serviceName(p))}<br>
+          ${safe(r.date_rendez_vous)}
+          à ${safe(String(r.heure_rendez_vous||'').slice(0,5))}
+        </p>
+        <p>Téléphone : ${safe(getValue(c,['telephone'],'Non renseigné'))}</p>
+        ${r.commentaire ? '<p>Note : '+safe(r.commentaire)+'</p>' : ''}
+        <div class="actions">
+          <button class="gold" data-id="${safe(r.id)}" data-status="Confirmé">Confirmer</button>
+          <button class="neutral" data-id="${safe(r.id)}" data-status="Refusé">Refuser</button>
+          <button class="neutral" data-id="${safe(r.id)}" data-status="En attente">En attente</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('[data-id]').forEach(button => {
+    button.onclick = () => changeStatus(
+      button.dataset.id,
+      button.dataset.status
+    );
+  });
+}
+
+async function changeStatus(id,status) {
+  const {error} = await db
+    .from('rendez_vous')
+    .update({statut:status})
+    .eq('id',id);
+
+  if (error) {
+    message($('dashboardMessage'),error.message,'err');
+    return;
+  }
+
+  message($('dashboardMessage'),'Statut modifié.','ok');
+  await loadAppointments();
+}
+
+$('refresh').onclick = loadAppointments;
+
+$('logout').onclick = async () => {
+  await db.auth.signOut();
+  await updateAdmin();
+};
+
+db.auth.onAuthStateChange(() => {
+  updateAdmin();
+});
+
+loadServices();
+updateAdmin();
+</script>
+</body>
+</html>
